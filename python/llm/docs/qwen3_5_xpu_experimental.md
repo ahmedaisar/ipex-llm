@@ -98,10 +98,12 @@ does not establish that IPEX-LLM low-bit conversion or XPU generation works.
 7. Only after those tests pass, consider Intel-specific DeltaNet and hybrid
    cache optimizations.
 
-Qwen3.5 uses a hybrid stack of Gated DeltaNet and full attention. Its recurrent
-convolution state and attention cache must remain intact. The current
-IPEX-LLM compatibility guard therefore skips the legacy Qwen3 QKV merge and
-does not patch Qwen3.5 attention, DeltaNet, cache, or MoE forwards.
+Qwen3.5 uses a hybrid stack of Gated DeltaNet and full attention. Its composite
+configs use model types `qwen3_5` and `qwen3_5_moe`; text-only causal-LM configs
+use `qwen3_5_text` and `qwen3_5_moe_text`. Its recurrent convolution state and
+attention cache must remain intact. The current IPEX-LLM compatibility guard
+skips the legacy Qwen3 QKV merge for all four types and does not patch Qwen3.5
+attention, DeltaNet, cache, or MoE forwards.
 
 ## Current status
 
