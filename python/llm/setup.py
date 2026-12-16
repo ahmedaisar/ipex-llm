@@ -308,6 +308,17 @@ def setup_package():
                         "onednn==2025.0.1;platform_system=='Windows'",
                         "dpcpp-cpp-rt==2025.0.2"]
 
+    # Experimental Qwen3.5 path: isolate the Transformers 5.x stack from
+    # the legacy 4.37 dependency set and retain the existing PyTorch 2.6 XPU
+    # runtime. Do not install this extra alongside xpu-2-6.
+    qwen3_5_xpu_requires = copy.deepcopy(xpu_26_requires)
+    for dependency in ["transformers == 4.37.0", "tokenizers == 0.15.2",
+                       "accelerate == 0.23.0"]:
+        qwen3_5_xpu_requires.remove(dependency)
+    qwen3_5_xpu_requires += ["transformers==5.27.1",
+                             "tokenizers>=0.23.1,<0.24.0",
+                             "accelerate>=1.1.0"]
+
     # Add for testing purposes for now, for Arrow Lake-H with AOT on Windows
     # Linux keeps the same as xpu_2.6
     xpu_26_arl_requires = copy.deepcopy(all_requires)
@@ -367,6 +378,7 @@ def setup_package():
                         "npu": npu_requires,
                         "xpu-2-1": xpu_21_requires,
                         "xpu-2-6": xpu_26_requires,
+                        "xpu-2-6-qwen3-5": qwen3_5_xpu_requires,
                         "xpu-2-6-arl": xpu_26_arl_requires,
                         "serving": serving_requires,
                         "cpp": cpp_requires,
