@@ -1086,6 +1086,14 @@ def _optimize_pre(model, qtype=None):
     elif model.config.model_type == "qwen3_moe":
         from ipex_llm.transformers.models.qwen3_moe import merge_qkv
         model.apply(merge_qkv)
+    elif model.config.model_type in (
+        "qwen3_5", "qwen3_5_text", "qwen3_5_moe", "qwen3_5_moe_text"
+    ):
+        # Qwen3.5 uses a hybrid attention stack (full attention + Gated DeltaNet).
+        # The text-only AutoModel classes use the *_text model types. Its
+        # projections and recurrent cache are not compatible with Qwen3's
+        # QKV merge, so leave the Hugging Face implementation unchanged.
+        pass
     return model
 
 
